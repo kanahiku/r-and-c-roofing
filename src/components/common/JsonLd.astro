@@ -1,5 +1,7 @@
 ---
 import { getJsonLdBlocks } from '~/config/schema';
+import { getSiteSettings, settingsToBusiness } from '~/lib/content/siteSettings';
+import type { FallbackMeta } from '~/config/schema/graph';
 import { getCustomSchema } from '~/config/schema/customOverrides';
 
 interface Props {
@@ -7,10 +9,13 @@ interface Props {
    * Custom JSON-LD schema override from Sanity CMS or page metadata.
    * When provided, takes highest precedence for the page's schema markup.
    */
+  schemaOverrideMode?: 'replace' | 'add';
   schemaOverride?: string | Record<string, unknown> | Array<Record<string, unknown>>;
+  /** Page title/description (and article info) used when the route has no entry in pages.ts. */
+  meta?: FallbackMeta;
 }
 
-const { schemaOverride } = Astro.props;
+const { schemaOverride, schemaOverrideMode = 'replace', meta } = Astro.props;
 
 // Parse schemaOverride if it's a string (e.g. from Sanity text field)
 function parseSchemaOverride(
@@ -26,18 +31,25 @@ function parseSchemaOverride(
   }
 }
 
+const siteSettings = await getSiteSettings();
+
 // 1. Highest priority: Explicit override passed via metadata/props
 const explicitOverride = parseSchemaOverride(schemaOverride);
 
 // 2. Second priority: Pre-compiled custom schema from client Word documents (Batch 1–4)
 const docxOverride = getCustomSchema(Astro.url.pathname);
 
-// 3. Fallback: Automated schema generator from pages.ts and business.ts
-const blocks = explicitOverride
-  ? (Array.isArray(explicitOverride) ? explicitOverride : [explicitOverride])
+// 3. Fallback: automated schema from pages.ts + business.ts, enriched by Sanity Site Settings
+const autoBlocks = () => getJsonLdBlocks(Astro.url.pathname, meta, settingsToBusiness(siteSettings));
+const custom = explicitOverride ? (Array.isArray(explicitOverride) ? explicitOverride : [explicitOverride]) : [];
+
+const blocks = custom.length
+  ? schemaOverrideMode === 'add'
+    ? [...autoBlocks(), ...custom]
+    : custom
   : docxOverride
     ? [docxOverride]
-    : getJsonLdBlocks(Astro.url.pathname);
+    : autoBlocks();
 ---
 
 {

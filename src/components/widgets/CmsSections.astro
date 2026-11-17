@@ -10,9 +10,8 @@ import ServiceDirectory from '~/components/ui/ServiceDirectory.astro';
 import Timeline from '~/components/ui/Timeline.astro';
 import ComparisonTable from '~/components/ui/ComparisonTable.astro';
 import BulletCard from '~/components/ui/BulletCard.astro';
-import HeroImagePlaceholder from '~/components/ui/HeroImagePlaceholder.astro';
-import Content from '~/components/widgets/Content.astro';
-import Image from '~/components/common/Image.astro';
+import CmsSplitSection from '~/components/widgets/CmsSplitSection.astro';
+import CmsThreeColumnTable from '~/components/widgets/CmsThreeColumnTable.astro';
 import { Icon } from 'astro-icon/components';
 import ReviewsGrid from '~/components/widgets/ReviewsGrid.astro';
 import type { ServiceSection } from '~/lib/content/types';
@@ -73,60 +72,7 @@ function reviewSources(section: ServiceSection): ReviewSource[] {
 
     if (section._type === 'splitContentSection') {
       return (
-        <Content
-          isReversed={isSplitReversed(index)}
-          isDark={isDark}
-          title={section.heading}
-          classes={isDark ? { title: 'text-white' } : undefined}
-          callToAction={
-            section.ctaText
-              ? {
-                  variant: isDark ? 'ghost-dark' : 'ghost-light',
-                  text: section.ctaText,
-                  href: section.ctaHref || '/contact',
-                }
-              : undefined
-          }
-        >
-          <Fragment slot="content">
-            {section.paragraphs.map((paragraph, paragraphIndex) => (
-              <p class:list={[paragraphIndex > 0 && 'mt-4', isDark ? 'text-white/70' : 'text-muted']}>{paragraph}</p>
-            ))}
-            {section.linkText && section.linkHref && (
-              <p class="mt-4">
-                <a
-                  href={section.linkHref}
-                  class:list={[
-                    'font-medium text-[14px] md:text-[15px] hover:underline',
-                    isDark ? 'text-accent' : 'text-heading',
-                  ]}
-                >
-                  {section.linkText}
-                </a>
-              </p>
-            )}
-          </Fragment>
-          <Fragment slot="image">
-            {section.image?.src ? (
-              <Image
-                src={section.image.src}
-                alt={section.image.alt}
-                class="w-full h-full object-cover"
-                widths={[400, 768, 1200]}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                width={700}
-                height={700}
-                layout="cover"
-                format="webp"
-              />
-            ) : (
-              <HeroImagePlaceholder fill label={section.imagePlaceholder || `${section.heading} photo placeholder`} />
-            )}
-          </Fragment>
-          <Fragment slot="bg">
-            <SectionBg variant={surface} />
-          </Fragment>
-        </Content>
+        <CmsSplitSection section={section} isReversed={isSplitReversed(index)} isDark={isDark} surface={surface} />
       );
     }
 
@@ -137,9 +83,7 @@ function reviewSources(section: ServiceSection): ReviewSource[] {
             <Headline isDark={isDark} title={section.heading} classes={{ container: 'mb-[20px] text-left md:mx-0' }} />
             <div class="space-y-5">
               {section.paragraphs.map((paragraph) => (
-                <p class:list={['text-[16px] md:text-[17px] font-normal leading-[160%]', introColor]}>
-                  {paragraph}
-                </p>
+                <p class:list={['text-[16px] md:text-[17px] font-normal leading-[160%]', introColor]}>{paragraph}</p>
               ))}
             </div>
           </>
@@ -224,62 +168,7 @@ function reviewSources(section: ServiceSection): ReviewSource[] {
 
         {section._type === 'comparisonTableSection' &&
           (section.column3 ? (
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-[720px] border-separate border-spacing-0 text-left font-sans">
-                <thead>
-                  <tr>
-                    <th class="bg-[#222] text-white font-sans font-medium text-[16px] leading-[160%] px-4 md:px-5 py-3 md:py-4 rounded-tl-lg border-r border-accent">
-                      {section.featureLabel}
-                    </th>
-                    <th class="bg-[#222] text-white font-sans font-medium text-[16px] leading-[160%] px-4 md:px-5 py-3 md:py-4 border-r border-accent">
-                      {section.column1}
-                    </th>
-                    <th class="bg-[#222] text-white font-sans font-medium text-[16px] leading-[160%] px-4 md:px-5 py-3 md:py-4 border-r border-accent">
-                      {section.column2}
-                    </th>
-                    <th class="bg-[#222] text-accent font-sans font-medium text-[16px] leading-[160%] px-4 md:px-5 py-3 md:py-4 rounded-tr-lg">
-                      {section.column3}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {section.rows.map((row, rowIndex) => {
-                    const isLast = rowIndex === section.rows.length - 1;
-                    const cellBg = isDark ? 'bg-white' : 'bg-card-light';
-                    return (
-                      <tr>
-                        <th
-                          class:list={[
-                            `align-top ${cellBg} text-heading font-sans font-medium text-[15px] leading-[160%] px-4 md:px-5 py-4 md:py-5 border-r border-accent`,
-                            isLast && 'rounded-bl-lg',
-                          ]}
-                        >
-                          {row.feature}
-                        </th>
-                        <td
-                          class={`align-top ${cellBg} text-muted font-sans font-normal text-[15px] leading-[160%] px-4 md:px-5 py-4 md:py-5 border-r border-accent`}
-                        >
-                          {row.cell1}
-                        </td>
-                        <td
-                          class={`align-top ${cellBg} text-muted font-sans font-normal text-[15px] leading-[160%] px-4 md:px-5 py-4 md:py-5 border-r border-accent`}
-                        >
-                          {row.cell2}
-                        </td>
-                        <td
-                          class:list={[
-                            `align-top ${cellBg} text-muted font-sans font-normal text-[15px] leading-[160%] px-4 md:px-5 py-4 md:py-5`,
-                            isLast && 'rounded-br-lg',
-                          ]}
-                        >
-                          {row.cell3}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <CmsThreeColumnTable section={section} isDark={isDark} />
           ) : (
             <ComparisonTable
               isDark={isDark}
@@ -294,7 +183,13 @@ function reviewSources(section: ServiceSection): ReviewSource[] {
           ))}
 
         {section._type === 'bulletCardsSection' && (
-          <div class={section.items.length === 2 ? 'grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6' : cardGridClass(section.items.length)}>
+          <div
+            class={
+              section.items.length === 2
+                ? 'grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6'
+                : cardGridClass(section.items.length)
+            }
+          >
             {section.items.map((card) => (
               <BulletCard title={card.title} items={card.items} variant={cardVariant(surface)} />
             ))}
@@ -310,9 +205,7 @@ function reviewSources(section: ServiceSection): ReviewSource[] {
                   class:list={['mt-0.5 shrink-0 w-5 h-5', isDark ? 'text-accent' : 'text-primary']}
                   aria-hidden="true"
                 />
-                <span
-                  class:list={['text-[16px] md:text-[17px] font-normal leading-[160%]', introColor]}
-                >
+                <span class:list={['text-[16px] md:text-[17px] font-normal leading-[160%]', introColor]}>
                   {item.text}
                 </span>
               </li>

@@ -58,8 +58,12 @@ This is the **global settings** file. Change these first:
 | `metadata.description`                 | SEO description for homepage                  |
 | `metadata.openGraph`                   | Social media share card                       |
 | `metadata.twitter`                     | Twitter card settings                         |
-| `analytics.vendors.googleAnalytics.id` | GA tracking ID                                |
+| `site.googleSiteVerificationId`        | Google Search Console meta verification       |
+| `analytics.vendors.googleTagManager.id`| GTM container (`GTM-XXXXXXX`); omit if unused |
+| `analytics.vendors.googleAnalytics.id` | GA4 ID — leave empty if GA4 is fired from GTM |
 | `ui.theme`                             | Default theme: `system`, `light`, `dark`      |
+
+JSON-LD schema lives in `src/config/schema/` (`business.ts` + `pages.ts`) and is rendered by `JsonLd.astro` in the layout. Swap those two files for the next client; GTM/GSC IDs stay in `config.yaml`.
 
 
 ### 2. Navigation — `src/navigation.ts`

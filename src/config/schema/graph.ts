@@ -3,6 +3,9 @@ import { pages } from './pages';
 import type { BusinessSchema, JsonLdNode, PageSchema } from './types';
 import { absoluteUrl, businessId, normalizePath, siteOrigin } from './urls';
 
+/** Optional extras from Sanity Site Settings. */
+type Extras = { logo?: string; geo?: unknown; hasMap?: string };
+
 function buildWebsiteJson(entity: BusinessSchema): JsonLdNode {
   const origin = siteOrigin();
   return {
@@ -15,7 +18,7 @@ function buildWebsiteJson(entity: BusinessSchema): JsonLdNode {
   };
 }
 
-function buildBusinessJson(entity: BusinessSchema): JsonLdNode {
+function buildBusinessJson(entity: BusinessSchema & Extras): JsonLdNode {
   const origin = siteOrigin();
   const out: JsonLdNode = {
     '@context': 'https://schema.org',
@@ -38,6 +41,12 @@ function buildBusinessJson(entity: BusinessSchema): JsonLdNode {
   if (entity.award?.length) out.award = entity.award;
   if (entity.sameAs?.length) out.sameAs = entity.sameAs;
   if (entity.areaServed) out.areaServed = entity.areaServed;
+  if (entity.logo) {
+    out.logo = entity.logo;
+    out.image = entity.logo;
+  }
+  if (entity.geo) out.geo = entity.geo;
+  if (entity.hasMap) out.hasMap = entity.hasMap;
 
   return out;
 }
@@ -91,6 +100,58 @@ function buildBreadcrumbJson(page: PageSchema): JsonLdNode {
   };
 }
 
+export interface FallbackMeta {
+  title?: string;
+  description?: string;
+  article?: { publishDate?: string; modifiedDate?: string; author?: string; image?: string };
+}
+
+const titleCase = (slug: string) => slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** WebPage / BlogPosting + breadcrumbs for routes that are not listed in pages.ts. */
+function buildFallbackNodes(path: string, meta: FallbackMeta): JsonLdNode[] {
+  const url = absoluteUrl(path);
+  const name = meta.title || titleCase(path.split('/').pop() || '');
+  const isPost = Boolean(meta.article) && path.startsWith('/blog/');
+  const nodes: JsonLdNode[] = [];
+
+  if (isPost) {
+    const a = meta.article!;
+    nodes.push({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: name,
+      description: meta.description,
+      url,
+      mainEntityOfPage: url,
+      ...(a.publishDate ? { datePublished: a.publishDate } : {}),
+      dateModified: a.modifiedDate || a.publishDate,
+      ...(a.image ? { image: a.image } : {}),
+      author: { '@type': a.author ? 'Person' : 'Organization', name: a.author || business.name },
+      publisher: { '@id': businessId(business.idFragment) },
+    });
+  } else {
+    nodes.push({
+      '@context': 'https://schema.org',
+      '@type': path === '/blog' ? 'Blog' : 'WebPage',
+      name,
+      url,
+      ...(meta.description ? { description: meta.description } : {}),
+      isPartOf: { '@id': `${siteOrigin()}/#website` },
+    });
+  }
+
+  const segments = path.split('/').filter(Boolean);
+  const crumbs = [{ name: 'Home', path: '/' }].concat(
+    segments.map((seg, i) => ({
+      name: i === segments.length - 1 ? name : titleCase(seg),
+      path: `/${segments.slice(0, i + 1).join('/')}`,
+    }))
+  );
+  nodes.push(buildBreadcrumbJson({ breadcrumb: crumbs } as PageSchema));
+  return nodes;
+}
+
 const pagesByPath = new Map(pages.map((page) => [normalizePath(page.path), page]));
 
 /**
@@ -98,7 +159,12 @@ const pagesByPath = new Map(pages.map((page) => [normalizePath(page.path), page]
  * Homepage always includes WebSite + business type; other pages emit
  * their Service/WebPage/etc. node, FAQ when present, and breadcrumbs.
  */
-export function getJsonLdBlocks(pathname: string): JsonLdNode[] {
+export function getJsonLdBlocks(
+  pathname: string,
+  meta: FallbackMeta = {},
+  overrides: Partial<BusinessSchema> & Extras = {}
+): JsonLdNode[] {
+  const entity = { ...business, ...overrides };
   if (!siteOrigin()) return [];
 
   const path = normalizePath(pathname);
@@ -106,13 +172,13 @@ export function getJsonLdBlocks(pathname: string): JsonLdNode[] {
   const page = pagesByPath.get(path);
 
   if (path === '/') {
-    blocks.push(buildWebsiteJson(business));
-    blocks.push(buildBusinessJson(business));
+    blocks.push(buildWebsiteJson(entity));
+    blocks.push(buildBusinessJson(entity));
   }
 
-  if (!page) return blocks;
+  if (!page) return path === '/' ? blocks : [...blocks, ...buildFallbackNodes(path, meta)];
 
-  blocks.push(...buildPageNodes(page, business));
+  blocks.push(...buildPageNodes(page, entity));
 
   if (page.breadcrumb.length > 1) {
     blocks.push(buildBreadcrumbJson(page));

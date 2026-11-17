@@ -27,3 +27,4 @@ pnpm-debug.log*
 pnpm-lock.yaml
 
 .astro
+.live-mirror/

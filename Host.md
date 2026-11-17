@@ -53,17 +53,15 @@ npx wrangler deploy
 curl https://massic-forms.<subdomain>.workers.dev/health
 ```
 
-### Production Worker ownership
+### Production Worker
 
-`r-and-c-roofing/services/forms` is the **only** production source for the shared
-`massic-forms` Worker. Other website repos use uniquely named development
-Workers so deploying a client repo cannot overwrite another site's routes.
+Deploy `massic-forms` only from this repo’s `services/forms`. Do not give this Worker a second production source.
 
-The production Worker:
+The Worker:
 
-- reads each site's recipient, sender, origins, and limits from the shared D1 `sites` row
-- uses `TURNSTILE_SECRET_<SITE_SLUG>` per website
-- supports `RESEND_API_KEY_<SITE_SLUG>` with `RESEND_API_KEY` as a migration fallback
+- reads recipient, sender, origins, and limits from the D1 `sites` row for `PUBLIC_SITE_SLUG`
+- uses `TURNSTILE_SECRET_<SITE_SLUG>` (example: `rc-roofing` → `TURNSTILE_SECRET_RC_ROOFING`)
+- supports `RESEND_API_KEY_<SITE_SLUG>` with `RESEND_API_KEY` as a fallback
 - saves contact leads and an email outbox atomically, then retries failed notifications every five minutes
 - exposes `/health`; `contactEmailQueue` should normally be `0`
 

@@ -16,29 +16,15 @@ export const reviewsPage = defineType({
   ],
 
   fields: [
-    defineField({
-      name: 'meta',
-      title: 'SEO',
-      type: 'object',
-      group: 'meta',
-      fields: [
-        defineField({ name: 'title', title: 'Page title', type: 'string', validation: (r) => r.required() }),
-        defineField({
-          name: 'description',
-          title: 'Meta description',
-          type: 'text',
-          rows: 3,
-          validation: (r) => r.required(),
-        }),
-      ],
-    }),
+    defineField({ name: 'meta', title: 'SEO', type: 'seo', group: 'meta' }),
     defineField({
       name: 'hero',
       title: 'Hero',
       type: 'pageHero',
       group: 'hero',
       validation: (r) => r.required(),
-      description: 'Leave the hero CTA empty — this is an informational page. Google and Yelp reviews are fetched live.',
+      description:
+        'Leave the hero CTA empty — this is an informational page. Google and Yelp reviews are fetched live.',
     }),
     defineField({
       name: 'liveReviews',

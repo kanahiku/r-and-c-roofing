@@ -1,0 +1,113 @@
+---
+import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
+import Headline from '~/components/ui/Headline.astro';
+import SectionBg from '~/components/ui/SectionBg.astro';
+import Button from '~/components/ui/Button.astro';
+import FormContainer from '~/components/ui/Form.astro';
+import { US_STATES } from '~/lib/form-validation';
+import { contactAddress, mapsDirectionsHref, mapsEmbedSrc } from '~/data/pages/contact';
+import type { ContactPageContent } from '~/lib/content/types';
+
+export interface Props {
+  page: ContactPageContent;
+  mapsQuery: string;
+}
+
+const { page, mapsQuery } = Astro.props;
+---
+
+<WidgetWrapper id="message" containerClass="max-w-[1400px] mx-auto">
+  <Headline title={page.form.heading} classes={{ container: 'mb-[9px]' }} />
+  {
+    page.form.intro && (
+      <p class="text-[16px] md:text-[17px] font-normal leading-[160%] text-muted text-left max-w-3xl mb-[30px]">
+        {page.form.intro}
+      </p>
+    )
+  }
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-start">
+    <div class="rounded-lg bg-white p-4 sm:p-6 lg:p-8">
+      <FormContainer
+        inputs={[
+          { type: 'text', name: 'name', label: 'Name *', autocomplete: 'name', required: true },
+          { type: 'email', name: 'email', label: 'Email *', autocomplete: 'email', required: true },
+          { type: 'tel', name: 'phone', label: 'Phone *', autocomplete: 'tel', required: true },
+          { type: 'text', name: 'street', label: 'Street Address *', autocomplete: 'address-line1', required: true },
+          {
+            type: 'text',
+            name: 'address2',
+            label: 'Apt / Suite',
+            autocomplete: 'address-line2',
+            placeholder: 'Optional',
+          },
+          {
+            type: 'text',
+            name: 'city',
+            label: 'City *',
+            autocomplete: 'address-level2',
+            required: true,
+            width: 'third',
+          },
+          {
+            type: 'select',
+            name: 'state',
+            label: 'State *',
+            autocomplete: 'address-level1',
+            required: true,
+            placeholder: 'Select a state',
+            options: [...US_STATES],
+            width: 'third',
+          },
+          {
+            type: 'text',
+            name: 'zip',
+            label: 'ZIP Code *',
+            autocomplete: 'postal-code',
+            required: true,
+            width: 'third',
+          },
+          {
+            type: 'select',
+            name: 'topic',
+            label: page.form.topicLabel || 'What Can We Help You With? *',
+            required: true,
+            placeholder: page.form.topicPlaceholder || 'Select a topic',
+            options: page.form.helpOptions,
+          },
+        ]}
+        textarea={{ label: page.form.messageLabel || 'Tell Us What Is Happening', name: 'message', rows: 5 }}
+        button={page.form.submitLabel || 'Send Message'}
+      />
+    </div>
+    <div>
+      <h3 class="text-[18px] md:text-[20px] font-medium leading-[130%] text-heading mb-3">
+        {page.form.mapHeading || 'Find R&C Roofing Contractors'}
+      </h3>
+      <p class="text-[14px] md:text-[15px] font-medium leading-[160%] text-muted mb-4">
+        {page.form.addressLine1 || contactAddress.line1}
+        <br />
+        {page.form.addressLine2 || contactAddress.city}
+      </p>
+      <div class="rounded-md overflow-hidden border border-accent/60 bg-[#222] aspect-[4/3] min-h-[280px]">
+        <iframe
+          title={`Map of R&C Roofing Contractors at ${mapsQuery}`}
+          src={mapsEmbedSrc(mapsQuery)}
+          class="w-full h-full min-h-[280px]"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
+      <div class="mt-6">
+        <Button
+          variant="ghost-light"
+          text={page.form.directionsLabel || 'Get Directions'}
+          href={mapsDirectionsHref(mapsQuery)}
+          target="_blank"
+        />
+      </div>
+    </div>
+  </div>
+  <Fragment slot="bg">
+    <SectionBg variant="grey" />
+  </Fragment>
+</WidgetWrapper>

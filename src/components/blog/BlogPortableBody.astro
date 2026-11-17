@@ -1,0 +1,199 @@
+---
+import { Icon } from 'astro-icon/components';
+import Button from '~/components/ui/Button.astro';
+import BlogArticleImage from '~/components/blog/BlogArticleImage.astro';
+import { getPortableHeadingId } from '~/lib/content/blogArticle';
+import type { BlogPost } from '~/lib/content/types';
+
+export interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const contentBlocks = post.contentBlocks ?? [];
+const paragraphClass = 'text-[16px] md:text-[17px] font-normal leading-[160%] text-muted';
+const headingClass =
+  'text-[26px] md:text-[40px] font-normal leading-[110%] tracking-tighter font-heading text-heading mb-5';
+const h3Class = 'text-[16px] md:text-[18px] font-sans font-bold leading-[130%] text-heading mb-3 mt-8';
+---
+
+{
+  contentBlocks.map((block) => {
+    if (block._type === 'heading' && block.level === 2) {
+      const headingId = getPortableHeadingId(post, block._key);
+      const headingHtml = block.html?.includes('<') ? block.html : undefined;
+      return (
+        <h2 id={headingId} class:list={[headingClass, 'mt-10 md:mt-14 scroll-mt-28']}>
+          {headingHtml ? <span set:html={headingHtml} /> : block.text}
+        </h2>
+      );
+    }
+
+    if (block._type === 'heading') {
+      const headingId = getPortableHeadingId(post, block._key);
+      const headingHtml = block.html?.includes('<') ? block.html : undefined;
+      return (
+        <h3 id={headingId} class:list={[h3Class, 'scroll-mt-28']}>
+          {headingHtml ? <span set:html={headingHtml} /> : block.text}
+        </h3>
+      );
+    }
+
+    if (block._type === 'image') {
+      return <BlogArticleImage image={block.image} caption={block.caption} />;
+    }
+
+    if (block._type === 'list') {
+      const isOrdered = block.listType === 'number';
+      const Tag = isOrdered ? 'ol' : 'ul';
+      return (
+        <Tag class="mt-5 space-y-2 not-prose">
+          {block.items.map((item, idx) => (
+            <li class:list={[paragraphClass, 'flex items-start gap-3']}>
+              {isOrdered ? (
+                <span class="shrink-0 font-medium text-heading tabular-nums min-w-[1.5rem]">{idx + 1}.</span>
+              ) : (
+                <span class="mt-[0.45em] shrink-0 w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+              )}
+              <span set:html={item.html} />
+            </li>
+          ))}
+        </Tag>
+      );
+    }
+
+    if (block._type === 'table') {
+      const colCount = block.headerRow.length;
+      return (
+        <figure class="mt-8 overflow-x-auto">
+          <table
+            class="w-full border-separate border-spacing-0 text-left font-sans text-[14px] md:text-[15px]"
+            style={`min-width: ${colCount * 160}px`}
+          >
+            <thead>
+              <tr>
+                {block.headerRow.map((header, hi) => (
+                  <th
+                    class:list={[
+                      'bg-[#222] text-white font-medium leading-[160%] px-4 py-3 border-r border-accent last:border-r-0',
+                      hi === 0 && 'rounded-tl-lg',
+                      hi === block.headerRow.length - 1 && 'rounded-tr-lg text-accent border-r-0',
+                    ]}
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, ri) => {
+                const isLast = ri === block.rows.length - 1;
+                return (
+                  <tr>
+                    {row.cells.map((cell, ci) => {
+                      const isFirstCol = ci === 0;
+                      const isLastCol = ci === row.cells.length - 1;
+                      const CellTag = isFirstCol ? 'th' : 'td';
+                      return (
+                        <CellTag
+                          class:list={[
+                            'align-top bg-card-light leading-[160%] px-4 py-4 border-r border-accent last:border-r-0',
+                            isFirstCol ? 'font-medium text-heading' : 'font-normal text-muted',
+                            isLast && isFirstCol && 'rounded-bl-lg',
+                            isLast && isLastCol && 'rounded-br-lg',
+                          ]}
+                        >
+                          {cell}
+                        </CellTag>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {block.caption && <figcaption class="mt-2 text-[13px] text-muted/70 text-center">{block.caption}</figcaption>}
+        </figure>
+      );
+    }
+
+    if (block._type === 'callout') {
+      const calloutConfig = {
+        tip: { icon: 'tabler:bulb', border: 'border-accent', bg: 'bg-card-light' },
+        info: { icon: 'tabler:info-circle', border: 'border-blue-400', bg: 'bg-blue-50' },
+        warning: { icon: 'tabler:alert-triangle', border: 'border-orange-400', bg: 'bg-orange-50' },
+        note: { icon: 'tabler:note', border: 'border-gray-300', bg: 'bg-[#FAFAFA]' },
+      }[block.calloutType] ?? { icon: 'tabler:note', border: 'border-gray-300', bg: 'bg-[#FAFAFA]' };
+      return (
+        <div class:list={['mt-6 flex gap-4 rounded-lg p-4 md:p-5 border-l-4', calloutConfig.border, calloutConfig.bg]}>
+          <Icon name={calloutConfig.icon} class="shrink-0 w-5 h-5 mt-0.5 text-heading/60" aria-hidden="true" />
+          <p class={paragraphClass}>{block.text}</p>
+        </div>
+      );
+    }
+
+    if (block._type === 'button') {
+      return (
+        <p class="mt-6">
+          <Button variant={block.variant || 'ghost-light'} text={block.text} href={block.href} />
+        </p>
+      );
+    }
+
+    if (block._type === 'faq') {
+      return (
+        <div class="mt-6 mb-8 space-y-0">
+          {block.items.map((item, index) => (
+            <details
+              id={item._key ? getPortableHeadingId(post, item._key) : undefined}
+              class:list={['group scroll-mt-28 py-1', index > 0 && 'border-t border-faq-light']}
+              name="faq-accordion"
+            >
+              <summary class="flex items-center justify-between gap-4 cursor-pointer py-4 list-none select-none">
+                <span class="text-[16px] md:text-[18px] font-sans font-medium leading-snug pr-4 text-faq-question-light">
+                  {item.question}
+                </span>
+                <span class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full border transition-colors duration-200 border-faq-toggle-light text-faq-toggle-light group-open:border-accent group-open:text-accent">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-3.5 h-3.5 transition-transform duration-300 group-open:rotate-45"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </span>
+              </summary>
+              <div class="pb-5 pr-10">
+                <p
+                  class="text-[15px] md:text-[16px] font-normal leading-[160%] text-faq-answer-light"
+                  set:html={item.answer}
+                />
+              </div>
+            </details>
+          ))}
+        </div>
+      );
+    }
+
+    if (typeof block.html === 'string' && block.html.includes('<iframe')) {
+      return (
+        <div class="mt-8 mb-6 overflow-hidden rounded-lg shadow-sm border border-black/10">
+          <div
+            class="aspect-video w-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
+            set:html={block.html}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <p
+        class:list={[paragraphClass, 'mt-5', block.quote && 'italic border-l-4 border-accent pl-5']}
+        set:html={block.html}
+      />
+    );
+  })
+}

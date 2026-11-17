@@ -16,22 +16,7 @@ export const serviceAreasPage = defineType({
   ],
 
   fields: [
-    defineField({
-      name: 'meta',
-      title: 'SEO',
-      type: 'object',
-      group: 'meta',
-      fields: [
-        defineField({ name: 'title', title: 'Page title', type: 'string', validation: (r) => r.required() }),
-        defineField({
-          name: 'description',
-          title: 'Meta description',
-          type: 'text',
-          rows: 3,
-          validation: (r) => r.required(),
-        }),
-      ],
-    }),
+    defineField({ name: 'meta', title: 'SEO', type: 'seo', group: 'meta' }),
     defineField({
       name: 'hero',
       title: 'Hero',
@@ -65,8 +50,7 @@ export const serviceAreasPage = defineType({
           name: 'mapEmbedUrl',
           title: 'Google Maps embed URL',
           type: 'url',
-          description:
-            'The src value from Google Maps → Share → Embed a map. Leave empty to fall back to the address.',
+          description: 'The src value from Google Maps → Share → Embed a map. Leave empty to fall back to the address.',
           validation: (r) => r.uri({ scheme: ['https'] }),
         }),
         defineField({

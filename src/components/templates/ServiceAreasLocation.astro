@@ -1,0 +1,113 @@
+---
+import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
+import Headline from '~/components/ui/Headline.astro';
+import SectionBg from '~/components/ui/SectionBg.astro';
+import Button from '~/components/ui/Button.astro';
+import { mapsDirectionsHref } from '~/data/pages/contact';
+import type { ServiceAreasPageContent } from '~/lib/content/types';
+
+export interface Props {
+  location: ServiceAreasPageContent['location'];
+  mapsQuery: string;
+  mapSrc: string;
+  bodyLarge: string;
+}
+
+const { location, mapsQuery, mapSrc, bodyLarge } = Astro.props;
+---
+
+<WidgetWrapper containerClass="max-w-[1400px] mx-auto">
+  <Headline title={location.heading} classes={{ container: 'mb-[9px]' }} />
+  {location.intro && <p class={`${bodyLarge} text-left max-w-3xl mb-[30px]`}>{location.intro}</p>}
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-start">
+    <div>
+      {
+        location.businessName && (
+          <h3 class="text-[18px] md:text-[20px] font-medium leading-[130%] text-heading mb-3">
+            {location.businessName}
+          </h3>
+        )
+      }
+      {
+        (location.addressLine1 || location.addressLine2) && (
+          <address class="not-italic text-[14px] md:text-[15px] font-normal leading-[160%] text-muted">
+            {location.addressLine1}
+            {location.addressLine1 && location.addressLine2 && <br />}
+            {location.addressLine2}
+          </address>
+        )
+      }
+      <dl class="mt-5 space-y-3 text-[14px] md:text-[15px] leading-[160%]">
+        {
+          location.phoneText && (
+            <div>
+              <dt class="font-medium text-heading">Phone</dt>
+              <dd class="text-muted">
+                <a href={location.phoneHref || undefined} class="hover:underline">
+                  {location.phoneText}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          location.email && (
+            <div>
+              <dt class="font-medium text-heading">Email</dt>
+              <dd class="text-muted">
+                <a href={`mailto:${location.email}`} class="hover:underline">
+                  {location.email}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          location.hours?.length ? (
+            <div>
+              <dt class="font-medium text-heading">Business Hours</dt>
+              <dd class="text-muted">
+                {location.hours.map((line, index) => (
+                  <>
+                    {index > 0 && <br />}
+                    {line}
+                  </>
+                ))}
+              </dd>
+            </div>
+          ) : null
+        }
+      </dl>
+      {
+        mapsQuery && (
+          <div class="mt-6">
+            <Button
+              variant="ghost-light"
+              text={location.directionsLabel || 'Get Directions'}
+              href={mapsDirectionsHref(mapsQuery)}
+              target="_blank"
+            />
+          </div>
+        )
+      }
+    </div>
+    {
+      mapSrc && (
+        <div class="rounded-md overflow-hidden border border-accent/60 bg-[#222] aspect-[4/3] min-h-[280px]">
+          <iframe
+            title={`Map of ${location.businessName || 'our office'}`}
+            src={mapSrc}
+            class="w-full h-full min-h-[280px]"
+            style="border:0;"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          />
+        </div>
+      )
+    }
+  </div>
+  <Fragment slot="bg">
+    <SectionBg variant="grey" />
+  </Fragment>
+</WidgetWrapper>

@@ -53,6 +53,13 @@ export const blogPost = defineType({
       description: 'SEO meta description for Google snippets (falls back to Excerpt if empty).',
     }),
     defineField({
+      name: 'meta',
+      title: 'SEO panel',
+      type: 'seo',
+      group: 'content',
+      description: 'Optional. Overrides Meta Title / Meta Description above when filled in.',
+    }),
+    defineField({
       name: 'publishDate',
       title: 'Publish date',
       type: 'datetime',
@@ -73,7 +80,19 @@ export const blogPost = defineType({
       group: 'content',
       description: 'Listing card and the photo at the top of the article. Extra photos go in the article body below.',
       options: { hotspot: true },
-      fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string' })],
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          validation: (Rule) =>
+            Rule.custom((alt, ctx) =>
+              (ctx.parent as { asset?: unknown } | undefined)?.asset && !alt?.trim()
+                ? 'Alt text is required for images'
+                : true
+            ),
+        }),
+      ],
     }),
     defineField({
       name: 'imageUrl',
@@ -126,8 +145,7 @@ export const blogPost = defineType({
                     name: 'href',
                     title: 'URL',
                     type: 'string',
-                    validation: (r) =>
-                      r.uri({ scheme: ['http', 'https', 'mailto', 'tel'], allowRelative: true }),
+                    validation: (r) => r.uri({ scheme: ['http', 'https', 'mailto', 'tel'], allowRelative: true }),
                   }),
                   defineField({
                     name: 'blank',

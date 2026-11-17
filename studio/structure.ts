@@ -5,6 +5,7 @@ import type { StructureBuilder } from 'sanity/structure';
 const SINGLETONS: Record<string, string> = {
   siteNavigation: 'singleton-navigation',
   siteFooter: 'singleton-footer',
+  siteSettings: 'singleton-site-settings',
   homePage: 'singleton-home',
   contactPage: 'singleton-contact',
   reviewsPage: 'singleton-reviews',
@@ -33,6 +34,15 @@ export const structure = (S: StructureBuilder) =>
             .schemaType('siteFooter')
             .documentId('singleton-footer')
             .title('Footer')
+        ),
+
+      S.listItem()
+        .title('Site Settings')
+        .child(
+          S.document()
+            .schemaType('siteSettings')
+            .documentId('singleton-site-settings')
+            .title('Site Settings')
         ),
 
       S.listItem()
