@@ -9,6 +9,7 @@ import type { MetaData, MetaDataOpenGraph } from '~/types';
 import { getCanonical } from '~/utils/permalinks';
 
 import { adaptOpenGraphImages } from '~/utils/images';
+import { stripPipes } from '~/utils/text';
 
 export interface Props extends MetaData {
   dontUseTitleTemplate?: boolean;
@@ -48,7 +49,7 @@ function buildOpenGraph(og: MetaDataOpenGraph): SEOProps['openGraph'] | undefine
 
   return {
     basic: {
-      title: og.title || title || METADATA?.title?.default || '',
+      title: stripPipes(og.title || title || METADATA?.title?.default || '') ?? '',
       type: og.type || 'website',
       image: imageUrl,
       url: og.url,
