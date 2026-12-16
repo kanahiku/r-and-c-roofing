@@ -42,8 +42,8 @@ Do NOT rename existing `_type` names or singleton `_id` values.
 ## Canonical Studio Desk Structure (`studio/structure.ts`)
 
 Top-level Studio sidebar order:
-1. **Global**: **Header / Navigation** (`siteNavigation`), **Footer** (`siteFooter`), **Site Settings** (`siteSettings`)
+1. **Global**: **Header & Footer** (`siteNavigation` + `siteFooter`), **Site Settings** (`siteSettings`)
 2. **Pages** (`homePage`, `contactPage`, `reviewsPage`, `serviceAreasPage`, `servicePage` groups, `sitePage`)
 3. **Blog** (`blogPost`)
-4. **Leads & forms** (`lead`, `formConfig`)
+4. **Leads & Forms** (`lead`, `formConfig`)
 5. **Testimonials & Collections** (`testimonial`, `roofingMaterials`)

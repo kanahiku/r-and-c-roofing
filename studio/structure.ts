@@ -20,16 +20,22 @@ export const structure = (S: StructureBuilder) =>
     .items([
       // ── 1. Global (Header & Footer) ────────────────────────────────────────
       S.listItem()
-        .title('Header / Navigation')
+        .title('Header & Footer')
         .icon(MenuIcon)
         .child(
-          S.document().schemaType('siteNavigation').documentId(SINGLETONS.siteNavigation).title('Header / Navigation')
+          S.list()
+            .title('Header & Footer')
+            .items([
+              S.listItem()
+                .title('Header')
+                .icon(MenuIcon)
+                .child(S.document().schemaType('siteNavigation').documentId(SINGLETONS.siteNavigation).title('Header')),
+              S.listItem()
+                .title('Footer')
+                .icon(MenuIcon)
+                .child(S.document().schemaType('siteFooter').documentId(SINGLETONS.siteFooter).title('Footer')),
+            ])
         ),
-
-      S.listItem()
-        .title('Footer')
-        .icon(MenuIcon)
-        .child(S.document().schemaType('siteFooter').documentId(SINGLETONS.siteFooter).title('Footer')),
 
       S.listItem()
         .title('Site Settings')
@@ -114,7 +120,7 @@ export const structure = (S: StructureBuilder) =>
                     .title('Common problem pages')
                     .filter('_type == "servicePage" && slug.current match "roof-problems*"')
                 ),
-              S.documentTypeListItem('sitePage').title('Massic pages'),
+              S.documentTypeListItem('sitePage').title('Massic Pages'),
 
               // --- PROJECT-SPECIFIC PAGES (add below) ---
             ])
@@ -135,11 +141,11 @@ export const structure = (S: StructureBuilder) =>
 
       // ── 4. Leads & Forms ───────────────────────────────────────────────────
       S.listItem()
-        .title('Leads & forms')
+        .title('Leads & Forms')
         .icon(EnvelopeIcon)
         .child(
           S.list()
-            .title('Leads & forms')
+            .title('Leads & Forms')
             .items([
               S.documentTypeListItem('lead')
                 .title('Leads')
