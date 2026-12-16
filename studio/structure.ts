@@ -1,3 +1,4 @@
+import { ClipboardIcon, CommentIcon, ComposeIcon, EnvelopeIcon, FolderIcon, MenuIcon } from '@sanity/icons';
 import type { StructureBuilder } from 'sanity/structure';
 
 // Singletons: document types that have exactly one instance.
@@ -16,90 +17,44 @@ export const structure = (S: StructureBuilder) =>
   S.list()
     .title('Content')
     .items([
-      // ── Global ─────────────────────────────────────────────────────────────
+      // ── 1. Global (Header & Footer) ────────────────────────────────────────
       S.listItem()
-        .title('Navigation')
+        .title('Header / Navigation')
+        .icon(MenuIcon)
         .child(
-          S.document()
-            .schemaType('siteNavigation')
-            .documentId('singleton-navigation')
-            .title('Navigation')
+          S.document().schemaType('siteNavigation').documentId(SINGLETONS.siteNavigation).title('Header / Navigation')
         ),
 
       S.listItem()
         .title('Footer')
-        .child(
-          S.document()
-            .schemaType('siteFooter')
-            .documentId('singleton-footer')
-            .title('Footer')
-        ),
-
-      S.listItem()
-        .title('Roofing Materials')
-        .child(
-          S.document()
-            .schemaType('roofingMaterials')
-            .documentId('singleton-roofing-materials')
-            .title('Roofing Materials')
-        ),
+        .icon(MenuIcon)
+        .child(S.document().schemaType('siteFooter').documentId(SINGLETONS.siteFooter).title('Footer')),
 
       S.divider(),
 
-      S.listItem()
-        .title('Leads')
-        .child(S.documentTypeList('lead').title('Leads').defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])),
-
-      S.divider(),
-
-      S.listItem()
-        .title('Blog')
-        .schemaType('blogPost')
-        .child(
-          S.documentTypeList('blogPost')
-            .title('Blog posts')
-            .defaultOrdering([{ field: 'publishDate', direction: 'desc' }])
-        ),
-
-      S.divider(),
-
-      // ── Pages ───────────────────────────────────────────────────────────────
+      // ── 2. Pages ───────────────────────────────────────────────────────────
       S.listItem()
         .title('Pages')
+        .icon(FolderIcon)
         .child(
           S.list()
             .title('Pages')
             .items([
               S.listItem()
                 .title('Home')
-                .child(
-                  S.document()
-                    .schemaType('homePage')
-                    .documentId('singleton-home')
-                    .title('Home Page')
-                ),
+                .child(S.document().schemaType('homePage').documentId(SINGLETONS.homePage).title('Home Page')),
               S.listItem()
                 .title('Contact')
-                .child(
-                  S.document()
-                    .schemaType('contactPage')
-                    .documentId('singleton-contact')
-                    .title('Contact Page')
-                ),
+                .child(S.document().schemaType('contactPage').documentId(SINGLETONS.contactPage).title('Contact Page')),
               S.listItem()
                 .title('Reviews')
-                .child(
-                  S.document()
-                    .schemaType('reviewsPage')
-                    .documentId('singleton-reviews')
-                    .title('Reviews Page')
-                ),
+                .child(S.document().schemaType('reviewsPage').documentId(SINGLETONS.reviewsPage).title('Reviews Page')),
               S.listItem()
                 .title('Service Areas')
                 .child(
                   S.document()
                     .schemaType('serviceAreasPage')
-                    .documentId('singleton-service-areas')
+                    .documentId(SINGLETONS.serviceAreasPage)
                     .title('Service Areas Page')
                 ),
               S.listItem()
@@ -153,15 +108,66 @@ export const structure = (S: StructureBuilder) =>
                     .title('Common problem pages')
                     .filter('_type == "servicePage" && slug.current match "roof-problems*"')
                 ),
-              S.listItem()
-                .title('Blog')
-                .schemaType('blogPost')
-                .child(
-                  S.documentTypeList('blogPost')
-                    .title('Blog posts')
-                    .defaultOrdering([{ field: 'publishDate', direction: 'desc' }])
-                ),
+              S.documentTypeListItem('sitePage').title('Massic pages'),
+
+              // --- PROJECT-SPECIFIC PAGES (add below) ---
             ])
+        ),
+
+      S.divider(),
+
+      // ── 3. Blog ────────────────────────────────────────────────────────────
+      S.listItem()
+        .title('Blog')
+        .icon(ComposeIcon)
+        .schemaType('blogPost')
+        .child(
+          S.documentTypeList('blogPost')
+            .title('Blog posts')
+            .defaultOrdering([{ field: 'publishDate', direction: 'desc' }])
+        ),
+
+      // ── 4. Leads & Forms ───────────────────────────────────────────────────
+      S.listItem()
+        .title('Leads & forms')
+        .icon(EnvelopeIcon)
+        .child(
+          S.list()
+            .title('Leads & forms')
+            .items([
+              S.documentTypeListItem('lead')
+                .title('Leads')
+                .icon(EnvelopeIcon)
+                .child(
+                  S.documentTypeList('lead')
+                    .title('Leads')
+                    .defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
+                ),
+              S.documentTypeListItem('formConfig').title('Forms').icon(ClipboardIcon),
+            ])
+        ),
+
+      S.divider(),
+
+      // ── 5. Shared & Project-Specific Collections ───────────────────────────
+      S.listItem()
+        .title('Testimonials')
+        .icon(CommentIcon)
+        .schemaType('testimonial')
+        .child(
+          S.documentTypeList('testimonial')
+            .title('Testimonials')
+            .defaultOrdering([
+              { field: 'order', direction: 'asc' },
+              { field: 'name', direction: 'asc' },
+            ])
+        ),
+
+      // --- PROJECT-SPECIFIC COLLECTIONS (add below) ---
+      S.listItem()
+        .title('Roofing Materials')
+        .child(
+          S.document().schemaType('roofingMaterials').documentId(SINGLETONS.roofingMaterials).title('Roofing Materials')
         ),
     ]);
 

@@ -20,6 +20,7 @@ import Intersect from '~/components/common/Intersect.astro';
 import { ClientRouter } from 'astro:transitions';
 
 import type { MetaData as MetaDataType } from '~/types';
+import { brandFontConfig } from '~/brand';
 
 export interface Props {
   metadata?: MetaDataType;
@@ -27,6 +28,7 @@ export interface Props {
 
 const { metadata = {} } = Astro.props;
 const { language, textDirection } = I18N;
+const fonts = brandFontConfig();
 ---
 
 <!doctype html>
@@ -36,8 +38,7 @@ const { language, textDirection } = I18N;
     <SiteVerification />
     <CommonMeta />
     <Favicons />
-    <Font cssVariable="--font-dm-sans" preload />
-    <Font cssVariable="--font-manrope" preload />
+    {fonts.map((font) => <Font cssVariable={font.cssVariable} preload={font.preload} />)}
     <CustomStyles />
     <ApplyColorMode />
     <Metadata {...metadata} />

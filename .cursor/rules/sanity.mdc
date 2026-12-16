@@ -1,0 +1,31 @@
+---
+description: Sanity CMS canonical schema naming, desk structure, and query patterns.
+alwaysApply: true
+---
+
+# Sanity Setup & Canonical Structure
+
+## Canonical Core Schemas (NEVER Rename)
+
+Every project built from the boilerplate keeps these exact `_type` names and singleton `_id` values:
+
+| Domain | Schema `_type` | Singleton `_id` (if singleton) | File |
+| --- | --- | --- | --- |
+| Header / Navigation | `siteNavigation` | `singleton-navigation` | `studio/schemas/singletons/navigation.ts` |
+| Footer | `siteFooter` | `singleton-footer` | `studio/schemas/singletons/footer.ts` |
+| Homepage | `homePage` | `singleton-home` | `studio/schemas/singletons/homePage.ts` |
+| Blog | `blogPost` | — (collection) | `studio/schemas/documents/blogPost.ts` |
+| Leads | `lead` | — (collection) | `studio/schemas/documents/lead.ts` |
+| Forms | `formConfig` | — (collection) | `studio/schemas/documents/formConfig.ts` |
+| Testimonials | `testimonial` | — (collection) | `studio/schemas/documents/testimonial.ts` |
+
+Do NOT rename existing `_type` names or singleton `_id` values.
+
+## Canonical Studio Desk Structure (`studio/structure.ts`)
+
+Top-level Studio sidebar order:
+1. **Header / Navigation** (`siteNavigation`) & **Footer** (`siteFooter`)
+2. **Pages** (`homePage`, `contactPage`, `reviewsPage`, `serviceAreasPage`, `servicePage` groups, `sitePage`)
+3. **Blog** (`blogPost`)
+4. **Leads & forms** (`lead`, `formConfig`)
+5. **Testimonials & Collections** (`testimonial`, `roofingMaterials`)

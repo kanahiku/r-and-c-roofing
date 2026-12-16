@@ -7,6 +7,8 @@ import { reviewsPage } from './singletons/reviewsPage';
 import { serviceAreasPage } from './singletons/serviceAreasPage';
 import { roofingMaterials, roofingMaterialsSection } from './singletons/roofingMaterials';
 import { lead } from './documents/lead';
+import { formConfig } from './documents/formConfig';
+import { testimonial } from './documents/testimonial';
 import { servicePage } from './documents/servicePage';
 import { blogPost } from './documents/blogPost';
 
@@ -15,13 +17,7 @@ import { navLink, navSubLink } from './objects/navLink';
 import { footerColumn, footerLink, socialLink } from './objects/footerColumn';
 
 // Shared item objects
-import {
-  statItem,
-  infoCardItem,
-  serviceItem,
-  timelineStep,
-  faqItem,
-} from './objects/homeObjects';
+import { statItem, infoCardItem, serviceItem, timelineStep, faqItem } from './objects/homeObjects';
 
 // Shared section objects (reused across page templates)
 import {
@@ -62,8 +58,13 @@ export const schemaTypes = [
   serviceAreasPage,
   roofingMaterials,
   servicePage,
+  // Core — Blog, Leads, Forms & Testimonials
   blogPost,
   lead,
+  formConfig,
+  testimonial,
+
+  // --- PROJECT-SPECIFIC DOCUMENTS (register below) ---
 
   // Objects — nav
   navLink,

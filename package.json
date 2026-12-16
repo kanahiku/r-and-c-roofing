@@ -28,7 +28,8 @@
     "studio": "cd studio && npm run dev",
     "forms:dev": "cd services/forms && npm run dev",
     "forms:db:setup": "cd services/forms && npm run db:migrate:local && npm run db:seed:local",
-    "forms:leads": "cd services/forms && npm run db:leads:local"
+    "forms:leads": "cd services/forms && npm run db:leads:local",
+    "check:massic": "massic doctor"
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",
@@ -37,6 +38,7 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^11.0.9",
+    "@massic/sections": "^0.9.3",
     "@sanity/client": "^8.4.0",
     "@sanity/image-url": "^2.1.1",
     "astro": "^7.2.0",

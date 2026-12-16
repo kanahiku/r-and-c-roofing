@@ -15,9 +15,11 @@ import type { AstroIntegration } from 'astro';
 
 import astrowind from './vendor/integration';
 
+import { brandFontConfig } from './src/brand';
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 import { CASE_VARIANT_REDIRECTS, LEGACY_REDIRECTS } from './src/config/redirects';
 import canonicalRedirects from './src/integrations/canonical-redirects';
+import massic from '@massic/sections/integration';
 
 const CANONICAL_ORIGIN = 'https://www.roofinspectionhawaii.com';
 
@@ -50,28 +52,18 @@ export default defineConfig({
 
   // Native Fonts API: self-hosts + subsets + preloads fonts and generates
   // metric-adjusted fallbacks. DM Sans for headings, Manrope for body text.
-  fonts: [
-    {
-      provider: fontProviders.google(),
-      name: 'DM Sans',
-      cssVariable: '--font-dm-sans',
-      weights: ['400'],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['sans-serif'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Manrope',
-      cssVariable: '--font-manrope',
-      weights: ['200 800'],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['sans-serif'],
-    },
-  ],
+  fonts: brandFontConfig().map((font) => ({
+    name: font.name,
+    cssVariable: font.cssVariable,
+    provider: fontProviders.google(),
+    weights: font.weights,
+    styles: font.styles,
+    subsets: font.subsets,
+    fallbacks: font.fallbacks,
+  })),
 
   integrations: [
+    massic({ layout: './src/layouts/PageLayout.astro', publishing: { workspace: 'rc-roofing' } }),
     mdx(),
     icon({
       include: {

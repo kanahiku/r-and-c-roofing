@@ -1,6 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { getMassicMovedPaths, getMassicPublishedPaths } from '@massic/sections/astro';
 import { getSitemapEntries } from '~/lib/content';
 import { canonicalSiteOrigin, isIndexableHost } from '~/lib/indexing';
 
@@ -31,9 +32,24 @@ export const GET: APIRoute = async ({ request }) => {
     });
   }
 
+  const stripSlash = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
   const origin = canonicalSiteOrigin();
-  const entries = await getSitemapEntries();
-  const urls = entries
+  const [entries, massicPublished, massicMoved] = await Promise.all([
+    getSitemapEntries(),
+    getMassicPublishedPaths().catch(() => [] as string[]),
+    getMassicMovedPaths().catch(() => [] as string[]),
+  ]);
+  const movedSet = new Set(massicMoved.map(stripSlash));
+  const filteredEntries = entries.filter((entry) => !movedSet.has(stripSlash(entry.path)));
+  const existing = new Set(filteredEntries.map((entry) => stripSlash(entry.path)));
+  for (const publishedPath of massicPublished) {
+    const bare = stripSlash(publishedPath);
+    if (!movedSet.has(bare) && !existing.has(bare)) {
+      filteredEntries.push({ path: bare });
+      existing.add(bare);
+    }
+  }
+  const urls = filteredEntries
     .map((entry) => {
       const loc = `${origin}${entry.path === '/' ? '/' : entry.path}`;
       const lastmodTag = entry.lastmod ? `\n    <lastmod>${entry.lastmod}</lastmod>` : '';
