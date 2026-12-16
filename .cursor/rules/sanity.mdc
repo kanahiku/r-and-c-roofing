@@ -28,8 +28,8 @@ Every project built from the boilerplate keeps these exact `_type` names and sin
 
 | Domain | Schema `_type` | Singleton `_id` (if singleton) | File |
 | --- | --- | --- | --- |
-| Header / Navigation | `siteNavigation` | `singleton-navigation` | `studio/schemas/singletons/navigation.ts` |
-| Footer | `siteFooter` | `singleton-footer` | `studio/schemas/singletons/footer.ts` |
+| Header & Footer | `siteNavigation` | `singleton-navigation` | `studio/schemas/singletons/navigation.ts` |
+| Legacy Footer (fallback) | `siteFooter` | `singleton-footer` | `studio/schemas/singletons/footer.ts` |
 | Site Settings | `siteSettings` | `singleton-site-settings` | `studio/schemas/singletons/siteSettings.ts` |
 | Homepage | `homePage` | `singleton-home` | `studio/schemas/singletons/homePage.ts` |
 | Blog | `blogPost` | — (collection) | `studio/schemas/documents/blogPost.ts` |
@@ -42,7 +42,7 @@ Do NOT rename existing `_type` names or singleton `_id` values.
 ## Canonical Studio Desk Structure (`studio/structure.ts`)
 
 Top-level Studio sidebar order:
-1. **Global**: **Header & Footer** (`siteNavigation` + `siteFooter`), **Site Settings** (`siteSettings`)
+1. **Global**: **Header & Footer** (`siteNavigation` — single document with Header & Footer tabs), **Site Settings** (`siteSettings`)
 2. **Pages** (`homePage`, `contactPage`, `reviewsPage`, `serviceAreasPage`, `servicePage` groups, `sitePage`)
 3. **Blog** (`blogPost`)
 4. **Leads & Forms** (`lead`, `formConfig`)

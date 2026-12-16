@@ -23,18 +23,7 @@ export const structure = (S: StructureBuilder) =>
         .title('Header & Footer')
         .icon(MenuIcon)
         .child(
-          S.list()
-            .title('Header & Footer')
-            .items([
-              S.listItem()
-                .title('Header')
-                .icon(MenuIcon)
-                .child(S.document().schemaType('siteNavigation').documentId(SINGLETONS.siteNavigation).title('Header')),
-              S.listItem()
-                .title('Footer')
-                .icon(MenuIcon)
-                .child(S.document().schemaType('siteFooter').documentId(SINGLETONS.siteFooter).title('Footer')),
-            ])
+          S.document().schemaType('siteNavigation').documentId(SINGLETONS.siteNavigation).title('Header & Footer')
         ),
 
       S.listItem()

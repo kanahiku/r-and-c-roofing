@@ -17,14 +17,14 @@ export const NAVIGATION_QUERY = /* groq */ `
       "actions": actions[] { variant, text, href },
       phone
     },
-    "footer": *[_type == "siteFooter" && _id == "singleton-footer"][0] {
-      "links": columns[] {
+    "footer": *[_type == "siteNavigation" && _id == "singleton-navigation"][0] {
+      "links": coalesce(columns, *[_type == "siteFooter" && _id == "singleton-footer"][0].columns)[] {
         title,
         "links": links[] { text, href }
       },
-      "secondaryLinks": secondaryLinks[] { text, href },
-      "socialLinks": socialLinks[] { ariaLabel, icon, href },
-      footNote
+      "secondaryLinks": coalesce(secondaryLinks, *[_type == "siteFooter" && _id == "singleton-footer"][0].secondaryLinks)[] { text, href },
+      "socialLinks": coalesce(socialLinks, *[_type == "siteFooter" && _id == "singleton-footer"][0].socialLinks)[] { ariaLabel, icon, href },
+      "footNote": coalesce(footNote, *[_type == "siteFooter" && _id == "singleton-footer"][0].footNote)
     },
     "materials": *[_type == "roofingMaterials" && _id == "singleton-roofing-materials"][0].items[] {
       navTitle,
