@@ -1,11 +1,28 @@
 ---
-description: Sanity CMS canonical schema naming, desk structure, and query patterns.
+description: Sanity CMS schema design, canonical desk structure, and query patterns.
 alwaysApply: true
 ---
 
-# Sanity Setup & Canonical Structure
+# Sanity Setup (5 Rules)
 
-## Canonical Core Schemas (NEVER Rename)
+## 59. Shared Schema Objects
+Reuse: seo.ts, imageWithAlt.ts, portableText.ts, cta.ts across document types.
+
+## 60. Publish Validation
+Block publish if missing: Title, Slug, Required alt text. Use studio/lib/validation.ts.
+
+## 61. Centralized Queries
+ALL GROQ queries in ONE directory/file: `src/lib/content/sanity/`. Keep query modules centralized.
+
+## 62. Slug Change Handling
+When slug changes: Auto 301 redirect OR flag for manual review. Never break URLs.
+
+## 63. Separate Datasets
+production = Live content, staging = Testing. NEVER test on production.
+
+---
+
+# Canonical Core Schemas (NEVER Rename)
 
 Every project built from the boilerplate keeps these exact `_type` names and singleton `_id` values:
 
@@ -13,6 +30,7 @@ Every project built from the boilerplate keeps these exact `_type` names and sin
 | --- | --- | --- | --- |
 | Header / Navigation | `siteNavigation` | `singleton-navigation` | `studio/schemas/singletons/navigation.ts` |
 | Footer | `siteFooter` | `singleton-footer` | `studio/schemas/singletons/footer.ts` |
+| Site Settings | `siteSettings` | `singleton-site-settings` | `studio/schemas/singletons/siteSettings.ts` |
 | Homepage | `homePage` | `singleton-home` | `studio/schemas/singletons/homePage.ts` |
 | Blog | `blogPost` | — (collection) | `studio/schemas/documents/blogPost.ts` |
 | Leads | `lead` | — (collection) | `studio/schemas/documents/lead.ts` |
@@ -24,7 +42,7 @@ Do NOT rename existing `_type` names or singleton `_id` values.
 ## Canonical Studio Desk Structure (`studio/structure.ts`)
 
 Top-level Studio sidebar order:
-1. **Header / Navigation** (`siteNavigation`) & **Footer** (`siteFooter`)
+1. **Global**: **Header / Navigation** (`siteNavigation`), **Footer** (`siteFooter`), **Site Settings** (`siteSettings`)
 2. **Pages** (`homePage`, `contactPage`, `reviewsPage`, `serviceAreasPage`, `servicePage` groups, `sitePage`)
 3. **Blog** (`blogPost`)
 4. **Leads & forms** (`lead`, `formConfig`)

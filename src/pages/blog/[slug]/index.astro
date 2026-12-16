@@ -1,4 +1,5 @@
 ---
+import { seoToMetadata } from '~/lib/content/seo';
 import Layout from '~/layouts/PageLayout.astro';
 import SectionBg from '~/components/ui/SectionBg.astro';
 import CTABanner from '~/components/widgets/CTABanner.astro';
@@ -29,9 +30,9 @@ const leadImages = getLeadInlineImages(post);
 const toc = getArticleToc(post);
 
 const metadata = {
-  title: post.meta.title,
-  description: post.meta.description,
+  ...seoToMetadata(post.meta),
   ignoreTitleTemplate: true,
+  article: { publishDate: publishDate.toISOString(), author: post.author },
 };
 ---
 

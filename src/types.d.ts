@@ -55,6 +55,11 @@ export interface MetaData {
    * When provided, takes highest precedence for the page's schema markup.
    */
   schemaOverride?: string | Record<string, unknown> | Array<Record<string, unknown>>;
+  /** 'replace' (default) swaps the auto schema for the override; 'add' appends it to the auto schema. */
+  schemaOverrideMode?: 'replace' | 'add';
+
+  /** Blog article info; enables BlogPosting schema on /blog/[slug]. */
+  article?: { publishDate?: string; modifiedDate?: string; author?: string; image?: string };
 }
 
 export interface MetaDataRobots {
@@ -71,6 +76,8 @@ export interface MetaDataImage {
 export interface MetaDataOpenGraph {
   url?: string;
   siteName?: string;
+  title?: string;
+  description?: string;
   images?: Array<MetaDataImage>;
   locale?: string;
   type?: string;

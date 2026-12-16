@@ -29,22 +29,7 @@ export const servicePage = defineType({
       validation: (r) => r.required(),
       group: 'meta',
     }),
-    defineField({
-      name: 'meta',
-      title: 'SEO',
-      type: 'object',
-      group: 'meta',
-      fields: [
-        defineField({ name: 'title', title: 'Page title', type: 'string', validation: (r) => r.required() }),
-        defineField({
-          name: 'description',
-          title: 'Meta description',
-          type: 'text',
-          rows: 3,
-          validation: (r) => r.required(),
-        }),
-      ],
-    }),
+    defineField({ name: 'meta', title: 'SEO', type: 'seo', group: 'meta' }),
     defineField({
       name: 'hero',
       title: 'Hero',
@@ -80,7 +65,8 @@ export const servicePage = defineType({
       title: 'FAQs',
       type: 'faqsSection',
       group: 'faqs',
-      description: 'Optional. Always renders after the page sections and before the CTA banner. Leave empty on pages with no FAQ.',
+      description:
+        'Optional. Always renders after the page sections and before the CTA banner. Leave empty on pages with no FAQ.',
     }),
     defineField({
       name: 'ctaBanner',

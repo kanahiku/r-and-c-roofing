@@ -1,4 +1,4 @@
-import { ClipboardIcon, CommentIcon, ComposeIcon, EnvelopeIcon, FolderIcon, MenuIcon } from '@sanity/icons';
+import { ClipboardIcon, CogIcon, CommentIcon, ComposeIcon, EnvelopeIcon, FolderIcon, MenuIcon } from '@sanity/icons';
 import type { StructureBuilder } from 'sanity/structure';
 
 // Singletons: document types that have exactly one instance.
@@ -6,6 +6,7 @@ import type { StructureBuilder } from 'sanity/structure';
 const SINGLETONS: Record<string, string> = {
   siteNavigation: 'singleton-navigation',
   siteFooter: 'singleton-footer',
+  siteSettings: 'singleton-site-settings',
   homePage: 'singleton-home',
   contactPage: 'singleton-contact',
   reviewsPage: 'singleton-reviews',
@@ -29,6 +30,11 @@ export const structure = (S: StructureBuilder) =>
         .title('Footer')
         .icon(MenuIcon)
         .child(S.document().schemaType('siteFooter').documentId(SINGLETONS.siteFooter).title('Footer')),
+
+      S.listItem()
+        .title('Site Settings')
+        .icon(CogIcon)
+        .child(S.document().schemaType('siteSettings').documentId(SINGLETONS.siteSettings).title('Site Settings')),
 
       S.divider(),
 

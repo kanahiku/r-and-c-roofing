@@ -1,4 +1,5 @@
 ---
+import { seoToMetadata } from '~/lib/content/seo';
 import Layout from '~/layouts/PageLayout.astro';
 import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
 import Headline from '~/components/ui/Headline.astro';
@@ -28,8 +29,7 @@ const galleryCta =
     : undefined;
 
 const metadata = {
-  title: page.meta.title,
-  description: page.meta.description,
+  ...seoToMetadata(page.meta),
   ignoreTitleTemplate: true,
 };
 ---

@@ -1,4 +1,5 @@
 ---
+import { seoToMetadata } from '~/lib/content/seo';
 import Layout from '~/layouts/PageLayout.astro';
 
 import Hero2 from '~/components/widgets/Hero2.astro';
@@ -21,8 +22,7 @@ import awardLogoThree from '~/assets/images/achievements/award-logo-three.svg';
 const page = await getHomeContent();
 
 const metadata = {
-  title: page.meta.title,
-  description: page.meta.description,
+  ...seoToMetadata(page.meta),
   ignoreTitleTemplate: true,
 };
 

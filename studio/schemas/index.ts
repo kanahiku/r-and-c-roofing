@@ -6,6 +6,8 @@ import { contactPage } from './singletons/contactPage';
 import { reviewsPage } from './singletons/reviewsPage';
 import { serviceAreasPage } from './singletons/serviceAreasPage';
 import { roofingMaterials, roofingMaterialsSection } from './singletons/roofingMaterials';
+import { siteSettings } from './singletons/siteSettings';
+import { seo } from './objects/seo';
 import { lead } from './documents/lead';
 import { formConfig } from './documents/formConfig';
 import { testimonial } from './documents/testimonial';
@@ -52,6 +54,7 @@ export const schemaTypes = [
   // Documents
   siteNavigation,
   siteFooter,
+  siteSettings,
   homePage,
   contactPage,
   reviewsPage,
@@ -65,6 +68,9 @@ export const schemaTypes = [
   testimonial,
 
   // --- PROJECT-SPECIFIC DOCUMENTS (register below) ---
+
+  // Objects — shared
+  seo,
 
   // Objects — nav
   navLink,

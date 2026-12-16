@@ -179,7 +179,7 @@ metadata:
   openGraph:
     site_name: Client Business Name                 # ← change
     images:
-      - url: '~/assets/images/logo.webp'            # update if logo path changes
+      - url: '~/assets/images/og-default.png'       # 1200×630 share card; update if path changes
 
 analytics:
   vendors:
@@ -317,7 +317,7 @@ Replace with the client's logo. The file must be `.webp` and the same path `logo
 - `src/config.yaml` → `metadata.openGraph.images[0].url`
 - Any `<Logo />` component usage that hardcodes the path
 
-Recommended: export the logo at 1024×124px (or similar wide rectangle) for OG use.
+Do not use the wide logo as the share image. A 1024×124 strip gets cover-cropped to 1200×630 and shows only a blurry middle slice. The default share image is `src/assets/images/og-default.png` (1200×630, logo centered on black). Build a new one for each client, and set `metadata.openGraph.images` to it in `src/config.yaml`.
 
 ### 4.6 `public/favicon*` — Favicon set
 

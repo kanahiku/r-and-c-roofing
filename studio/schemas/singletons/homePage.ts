@@ -20,16 +20,7 @@ export const homePage = defineType({
 
   fields: [
     // ── Meta ──────────────────────────────────────────────────────────────────
-    defineField({
-      name: 'meta',
-      title: 'SEO',
-      type: 'object',
-      group: 'meta',
-      fields: [
-        defineField({ name: 'title', title: 'Page Title', type: 'string', validation: (r) => r.required() }),
-        defineField({ name: 'description', title: 'Meta Description', type: 'text', rows: 3, validation: (r) => r.required() }),
-      ],
-    }),
+    defineField({ name: 'meta', title: 'SEO', type: 'seo', group: 'meta' }),
 
     // ── Hero ──────────────────────────────────────────────────────────────────
     defineField({
@@ -70,7 +61,19 @@ export const homePage = defineType({
           options: { hotspot: true },
           description:
             'Full-bleed overlay on tablet and desktop (768px and up). Landscape crop, hotspot on the subject.',
-          fields: [defineField({ name: 'alt', title: 'Alt Text', type: 'string' })],
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt Text',
+              type: 'string',
+              validation: (Rule) =>
+                Rule.custom((alt, ctx) =>
+                  (ctx.parent as { asset?: unknown } | undefined)?.asset && !alt?.trim()
+                    ? 'Alt text is required for images'
+                    : true
+                ),
+            }),
+          ],
         }),
         defineField({
           name: 'heroImageUrl',
@@ -85,7 +88,19 @@ export const homePage = defineType({
           options: { hotspot: true },
           description:
             'Full-bleed overlay on phones (below 768px). Use a tighter portrait crop. If empty, the desktop image is used.',
-          fields: [defineField({ name: 'alt', title: 'Alt Text', type: 'string' })],
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt Text',
+              type: 'string',
+              validation: (Rule) =>
+                Rule.custom((alt, ctx) =>
+                  (ctx.parent as { asset?: unknown } | undefined)?.asset && !alt?.trim()
+                    ? 'Alt text is required for images'
+                    : true
+                ),
+            }),
+          ],
         }),
         defineField({
           name: 'heroImageMobileUrl',
@@ -114,7 +129,13 @@ export const homePage = defineType({
       group: 'whyInspect',
       fields: [
         defineField({ name: 'heading', title: 'Section Heading', type: 'string', validation: (r) => r.required() }),
-        defineField({ name: 'paragraph1', title: 'Paragraph 1', type: 'text', rows: 4, validation: (r) => r.required() }),
+        defineField({
+          name: 'paragraph1',
+          title: 'Paragraph 1',
+          type: 'text',
+          rows: 4,
+          validation: (r) => r.required(),
+        }),
         defineField({ name: 'paragraph2', title: 'Paragraph 2', type: 'text', rows: 4 }),
         defineField({ name: 'ctaText', title: 'CTA Label', type: 'string', validation: (r) => r.required() }),
         defineField({ name: 'ctaHref', title: 'CTA URL', type: 'string', validation: (r) => r.required() }),
@@ -123,7 +144,19 @@ export const homePage = defineType({
           title: 'Section Image (upload)',
           type: 'image',
           options: { hotspot: true },
-          fields: [defineField({ name: 'alt', title: 'Alt Text', type: 'string' })],
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt Text',
+              type: 'string',
+              validation: (Rule) =>
+                Rule.custom((alt, ctx) =>
+                  (ctx.parent as { asset?: unknown } | undefined)?.asset && !alt?.trim()
+                    ? 'Alt text is required for images'
+                    : true
+                ),
+            }),
+          ],
         }),
         defineField({
           name: 'imageUrl',
@@ -166,7 +199,13 @@ export const homePage = defineType({
       group: 'oahuConditions',
       fields: [
         defineField({ name: 'title', title: 'Section Title', type: 'string', validation: (r) => r.required() }),
-        defineField({ name: 'paragraph1', title: 'Intro Paragraph', type: 'text', rows: 4, validation: (r) => r.required() }),
+        defineField({
+          name: 'paragraph1',
+          title: 'Intro Paragraph',
+          type: 'text',
+          rows: 4,
+          validation: (r) => r.required(),
+        }),
         defineField({
           name: 'cards',
           title: 'Condition Cards',
