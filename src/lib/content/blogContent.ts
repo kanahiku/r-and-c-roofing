@@ -35,14 +35,36 @@ function mergeBlogPosts(sanityPosts: BlogPost[], localPosts: BlogPost[]): BlogPo
     .sort((a, b) => b.publishDate.localeCompare(a.publishDate));
 }
 
+const BLOG_LIST_CACHE_TTL_MS = 60_000;
+
+let cachedBlogPosts: BlogPost[] | undefined;
+let cachedBlogPostsAt = 0;
+let blogPostsInFlight: Promise<BlogPost[]> | undefined;
+
 export async function getBlogPosts(): Promise<BlogPost[]> {
-  try {
-    const posts = await getSanityBlogPosts();
-    if (posts.length) return mergeBlogPosts(posts, localBlogPosts);
-  } catch (error) {
-    console.warn('Sanity blog posts unavailable; using local articles.', error);
+  if (cachedBlogPosts && Date.now() - cachedBlogPostsAt < BLOG_LIST_CACHE_TTL_MS) {
+    return cachedBlogPosts;
   }
-  return [...localBlogPosts].sort((a, b) => b.publishDate.localeCompare(a.publishDate));
+  if (blogPostsInFlight) return blogPostsInFlight;
+
+  blogPostsInFlight = (async () => {
+    try {
+      const posts = await getSanityBlogPosts();
+      if (posts.length) {
+        const merged = mergeBlogPosts(posts, localBlogPosts);
+        cachedBlogPosts = merged;
+        cachedBlogPostsAt = Date.now();
+        return merged;
+      }
+    } catch (error) {
+      console.warn('Sanity blog posts unavailable; using local articles.', error);
+    }
+    return [...localBlogPosts].sort((a, b) => b.publishDate.localeCompare(a.publishDate));
+  })().finally(() => {
+    blogPostsInFlight = undefined;
+  });
+
+  return blogPostsInFlight;
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPost | undefined> {

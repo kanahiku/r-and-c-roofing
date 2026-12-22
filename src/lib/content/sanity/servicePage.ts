@@ -81,10 +81,36 @@ export const SERVICE_PAGE_QUERY = /* groq */ `
   }
 `;
 
+const MATERIALS_CACHE_TTL_MS = 60_000;
+
+let cachedMaterials: RoofingMaterialItem[] | null | undefined;
+let cachedMaterialsAt = 0;
+let materialsInFlight: Promise<RoofingMaterialItem[] | null> | undefined;
+
+function getSanityRoofingMaterials(): Promise<RoofingMaterialItem[] | null> {
+  if (cachedMaterials !== undefined && Date.now() - cachedMaterialsAt < MATERIALS_CACHE_TTL_MS) {
+    return Promise.resolve(cachedMaterials);
+  }
+  if (materialsInFlight) return materialsInFlight;
+
+  materialsInFlight = sanityClient
+    .fetch<RoofingMaterialItem[] | null>(ROOFING_MATERIALS_QUERY)
+    .then((items) => {
+      cachedMaterials = items;
+      cachedMaterialsAt = Date.now();
+      return items;
+    })
+    .finally(() => {
+      materialsInFlight = undefined;
+    });
+
+  return materialsInFlight;
+}
+
 export async function getSanityServicePage(slug: string): Promise<ServicePageContent | null> {
   const [page, rawMaterials] = await Promise.all([
     sanityClient.fetch<ServicePageContent | null>(SERVICE_PAGE_QUERY, { slug }),
-    sanityClient.fetch<RoofingMaterialItem[] | null>(ROOFING_MATERIALS_QUERY),
+    getSanityRoofingMaterials(),
   ]);
   if (!page) return null;
 

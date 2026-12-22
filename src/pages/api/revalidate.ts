@@ -11,11 +11,78 @@ import { getPublicContentPaths } from '~/lib/content';
  * Header: Authorization: Bearer <SANITY_REVALIDATE_SECRET>
  * Trigger: Create / Update / Delete
  * Filter: !(_id in path("drafts.**"))
- * Projection: {_id,_type,"slug": slug.current}
+ * Projection: {_id,_type,"slug": slug.current,relatedPages}
  *
- * On publish, this refreshes cached HTML (ISR) so new blogs and CMS pages
- * go live without a Vercel rebuild.
+ * On publish, this refreshes only the affected cached HTML (ISR) paths so new
+ * blogs and CMS pages go live without a Vercel rebuild or revalidating every route.
  */
+
+interface RevalidatePayload {
+  _id?: string;
+  _type?: string;
+  slug?: string | { current?: string };
+  previousSlug?: string | { current?: string };
+  relatedPages?: string[];
+}
+
+const SINGLETON_PATHS: Record<string, string> = {
+  homePage: '/',
+  'singleton-home': '/',
+  contactPage: '/contact',
+  'singleton-contact': '/contact',
+  reviewsPage: '/reviews',
+  'singleton-reviews': '/reviews',
+  serviceAreasPage: '/service-areas',
+  'singleton-service-areas': '/service-areas',
+};
+
+const GLOBAL_TYPES = new Set(['siteNavigation', 'siteFooter', 'siteSettings', 'roofingMaterials']);
+
+function extractSlug(value: RevalidatePayload['slug']): string {
+  const raw = typeof value === 'string' ? value : value?.current;
+  return (raw ?? '').trim().replace(/^\/+|\/+$/g, '');
+}
+
+async function resolveAffectedPaths(payload: RevalidatePayload | null): Promise<string[]> {
+  if (!payload?._type && !payload?._id) {
+    return [...new Set([...(await getPublicContentPaths()), '/sitemap.xml'])];
+  }
+
+  const docType = payload._type ?? '';
+  const docId = payload._id ?? '';
+
+  if (GLOBAL_TYPES.has(docType)) {
+    return [...new Set([...(await getPublicContentPaths()), '/sitemap.xml'])];
+  }
+
+  const singletonPath = SINGLETON_PATHS[docType] ?? SINGLETON_PATHS[docId];
+  if (singletonPath) {
+    return [singletonPath, '/sitemap.xml'];
+  }
+
+  const slug = extractSlug(payload.slug);
+  const previousSlug = extractSlug(payload.previousSlug);
+
+  if (docType === 'blogPost') {
+    const paths = ['/blog', '/sitemap.xml'];
+    if (slug) paths.push(`/blog/${slug}`);
+    if (previousSlug && previousSlug !== slug) paths.push(`/blog/${previousSlug}`);
+    for (const related of payload.relatedPages ?? []) {
+      const clean = related.trim().replace(/^\/+|\/+$/g, '');
+      if (clean) paths.push(`/${clean}`);
+    }
+    return [...new Set(paths)];
+  }
+
+  if (docType === 'servicePage') {
+    const paths = ['/sitemap.xml'];
+    if (slug) paths.push(`/${slug}`);
+    if (previousSlug && previousSlug !== slug) paths.push(`/${previousSlug}`);
+    return [...new Set(paths)];
+  }
+
+  return [...new Set([...(await getPublicContentPaths()), '/sitemap.xml'])];
+}
 
 function secretsEqual(provided: string, expected: string) {
   const a = Buffer.from(provided);
@@ -29,9 +96,7 @@ function bearerToken(request: Request) {
   const match = header.match(/^Bearer\s+(.+)$/i);
   if (match?.[1]) return match[1].trim();
   return (
-    request.headers.get('x-revalidate-secret')?.trim() ||
-    new URL(request.url).searchParams.get('secret')?.trim() ||
-    ''
+    request.headers.get('x-revalidate-secret')?.trim() || new URL(request.url).searchParams.get('secret')?.trim() || ''
   );
 }
 
@@ -73,10 +138,18 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
+  let payload: RevalidatePayload | null = null;
+  try {
+    const text = await request.text();
+    if (text.trim()) {
+      payload = JSON.parse(text) as RevalidatePayload;
+    }
+  } catch {
+    payload = null;
+  }
+
   const origin = new URL(request.url).origin;
-  const paths = [
-    ...new Set([...(await getPublicContentPaths()), '/sitemap.xml']),
-  ];
+  const paths = await resolveAffectedPaths(payload);
 
   const results = await Promise.all(
     paths.map(async (path) => {

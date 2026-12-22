@@ -43,11 +43,11 @@ export default defineConfig({
 
   redirects: LEGACY_REDIRECTS,
 
-  // Prefetch links as they enter the viewport for snappier navigations
-  // (works together with <ClientRouter />, which enables prefetch by default).
+  // Prefetch links on hover so scrolling doesn't trigger background Sanity renders
+  // for every visible link (works together with <ClientRouter />).
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'viewport',
+    defaultStrategy: 'hover',
   },
 
   // Native Fonts API: self-hosts + subsets + preloads fonts and generates

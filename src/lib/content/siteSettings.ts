@@ -23,12 +23,34 @@ const QUERY = /* groq */ `*[_type == "siteSettings" && _id == "singleton-site-se
   "logo": logo.asset->url, geo, mapUrl, socialLinks, "defaultOgImage": defaultOgImage.asset->url
 }`;
 
-let cached: Promise<SiteSettingsDoc | null> | undefined;
+const CACHE_TTL_MS = 60_000;
+
+let cachedValue: SiteSettingsDoc | null | undefined;
+let cachedAt = 0;
+let inFlight: Promise<SiteSettingsDoc | null> | undefined;
 
 /** Site Settings singleton from Sanity (null when missing or Sanity is unreachable). */
 export function getSiteSettings(): Promise<SiteSettingsDoc | null> {
-  cached ??= sanityClient.fetch<SiteSettingsDoc | null>(QUERY).catch(() => null);
-  return cached;
+  if (cachedValue !== undefined && Date.now() - cachedAt < CACHE_TTL_MS) {
+    return Promise.resolve(cachedValue);
+  }
+  if (inFlight) return inFlight;
+
+  inFlight = sanityClient
+    .fetch<SiteSettingsDoc | null>(QUERY)
+    .then((doc) => {
+      if (doc) {
+        cachedValue = doc;
+        cachedAt = Date.now();
+      }
+      return doc;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inFlight = undefined;
+    });
+
+  return inFlight;
 }
 
 export type BusinessOverrides = Partial<BusinessSchema> & {

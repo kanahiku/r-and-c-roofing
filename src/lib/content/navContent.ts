@@ -1,16 +1,37 @@
 import type { NavigationContent } from './types';
 import { getSanityNavigationContent } from './sanity';
 
+const NAV_CACHE_TTL_MS = 60_000;
+
+let cachedNav: NavigationContent | undefined;
+let cachedNavAt = 0;
+let navInFlight: Promise<NavigationContent> | undefined;
+
 export async function getNavigationContent(): Promise<NavigationContent> {
-  const nav = await getSanityNavigationContent();
-  if (!nav?.header || !nav?.footer) {
-    throw new Error('Sanity navigation or footer document is missing.');
+  if (cachedNav && Date.now() - cachedNavAt < NAV_CACHE_TTL_MS) {
+    return cachedNav;
   }
-  return stripHiddenNavLinks(
-    normalizeNavHrefs(
-      ensureServiceAreasLinks(ensureEndOfLifeInspectionLink(ensureLegalFooterLinks(ensureBlogNav(nav))))
-    )
-  );
+  if (navInFlight) return navInFlight;
+
+  navInFlight = getSanityNavigationContent()
+    .then((nav) => {
+      if (!nav?.header || !nav?.footer) {
+        throw new Error('Sanity navigation or footer document is missing.');
+      }
+      const normalized = stripHiddenNavLinks(
+        normalizeNavHrefs(
+          ensureServiceAreasLinks(ensureEndOfLifeInspectionLink(ensureLegalFooterLinks(ensureBlogNav(nav))))
+        )
+      );
+      cachedNav = normalized;
+      cachedNavAt = Date.now();
+      return normalized;
+    })
+    .finally(() => {
+      navInFlight = undefined;
+    });
+
+  return navInFlight;
 }
 
 const LEGAL_FOOTER_LINKS = [
