@@ -224,6 +224,24 @@ export function portableTextToContentBlocks(body: SanityPortableBlock[] | null |
       return;
     }
 
+    // List items (must run before inFaqSection so pure bulleted lists under
+    // "Questions to Ask..." headings render as <ul>/<ol>, not empty accordions)
+    if (block.listItem === 'bullet' || block.listItem === 'number') {
+      flushFaq();
+      if (inFaqSection && faqSectionItems.length > 0) {
+        const last = faqSectionItems[faqSectionItems.length - 1];
+        last.answer = last.answer ? `${last.answer}<br>• ${html}` : `• ${html}`;
+        return;
+      }
+      if (listType !== block.listItem) {
+        flushList();
+        listType = block.listItem;
+        listStartKey = key;
+      }
+      listBuffer.push({ _key: key, html, level: block.level ?? 1 });
+      return;
+    }
+
     // Check for FAQ question & answer under FAQ section
     if (inFaqSection) {
       flushList();
@@ -272,23 +290,6 @@ export function portableTextToContentBlocks(body: SanityPortableBlock[] | null |
         html,
         ...(block.style === 'blockquote' ? { quote: true } : {}),
       });
-      return;
-    }
-
-    // List items
-    if (block.listItem === 'bullet' || block.listItem === 'number') {
-      flushFaq();
-      if (inFaqSection && faqSectionItems.length > 0) {
-        const last = faqSectionItems[faqSectionItems.length - 1];
-        last.answer = last.answer ? `${last.answer}<br>• ${html}` : `• ${html}`;
-        return;
-      }
-      if (listType !== block.listItem) {
-        flushList();
-        listType = block.listItem;
-        listStartKey = key;
-      }
-      listBuffer.push({ _key: key, html, level: block.level ?? 1 });
       return;
     }
 
