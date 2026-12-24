@@ -12,6 +12,7 @@ import ApplyColorMode from '~/components/common/ApplyColorMode.astro';
 import Metadata from '~/components/common/Metadata.astro';
 import SiteVerification from '~/components/common/SiteVerification.astro';
 import Analytics from '~/components/common/Analytics.astro';
+import GdmPixel from '~/components/common/GdmPixel.astro';
 import GoogleTagManager from '~/components/common/GoogleTagManager.astro';
 import JsonLd from '~/components/common/JsonLd.astro';
 import Intersect from '~/components/common/Intersect.astro';
@@ -43,6 +44,7 @@ const fonts = brandFontConfig();
     <ApplyColorMode />
     <Metadata {...metadata} />
     <Analytics />
+    <GdmPixel />
     <JsonLd
       schemaOverride={metadata?.schemaOverride}
       schemaOverrideMode={metadata?.schemaOverrideMode}
