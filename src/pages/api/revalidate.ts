@@ -51,6 +51,9 @@ async function resolveAffectedPaths(payload: RevalidatePayload | null): Promise<
   const docType = payload._type ?? '';
   const docId = payload._id ?? '';
 
+  // Contact form leads never appear on the site, so saving one must not refresh every page.
+  if (docType === 'lead') return [];
+
   if (GLOBAL_TYPES.has(docType)) {
     return [...new Set([...(await getPublicContentPaths()), '/sitemap.xml'])];
   }

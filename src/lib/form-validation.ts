@@ -1,4 +1,4 @@
-/** Keep in sync with `services/forms/src/index.ts` so the UI rejects the same values the API would. */
+/** Shared by the contact form UI and `src/lib/forms-server.ts`, so both reject the same values. */
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const ZIP_RE = /^\d{5}(?:-\d{4})?$/;
 export const MAX = {
@@ -182,9 +182,9 @@ export interface SubmitError {
 }
 
 /**
- * Turns a Worker error (or transport failure) into something a visitor can act on.
+ * Turns an API error (or transport failure) into something a visitor can act on.
  * Errors that map to a specific field are handled by `fieldFromApiError` instead.
- * Keep the matched strings in sync with `services/forms/src/index.ts`.
+ * Keep the matched strings in sync with `src/pages/api/contact.ts`.
  */
 export function submitErrorMessage(apiError: string, httpStatus?: number): SubmitError {
   const text = apiError.toLowerCase();

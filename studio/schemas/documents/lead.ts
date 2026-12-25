@@ -23,6 +23,11 @@ export const lead = defineType({
       title: 'Phone',
       type: 'string',
     }),
+    defineField({ name: 'street', title: 'Street Address', type: 'string' }),
+    defineField({ name: 'address2', title: 'Apt / Suite', type: 'string' }),
+    defineField({ name: 'city', title: 'City', type: 'string' }),
+    defineField({ name: 'state', title: 'State', type: 'string' }),
+    defineField({ name: 'zip', title: 'ZIP Code', type: 'string' }),
     defineField({
       name: 'formSlug',
       title: 'Form',
@@ -69,6 +74,20 @@ export const lead = defineType({
       type: 'datetime',
       readOnly: true,
       initialValue: () => new Date().toISOString(),
+    }),
+    defineField({
+      name: 'emailStatus',
+      title: 'Email to the team',
+      type: 'string',
+      description: 'If this is "Failed" or stays "Pending", nobody was emailed. Contact the person from this record.',
+      readOnly: true,
+      options: {
+        list: [
+          { title: 'Pending', value: 'pending' },
+          { title: 'Sent', value: 'sent' },
+          { title: 'Failed', value: 'failed' },
+        ],
+      },
     }),
     defineField({
       name: 'notes',

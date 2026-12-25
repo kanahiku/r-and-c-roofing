@@ -79,11 +79,14 @@ function composeAddress(data: FormData) {
   return [street, address2, locality].filter(Boolean).join('\n');
 }
 
+function topicText(form: HTMLFormElement, data: FormData) {
+  const topicField = form.querySelector<HTMLSelectElement>('[name="topic"]');
+  return topicField?.selectedOptions[0]?.text?.trim() || asText(data.get('topic'));
+}
+
 function composeMessage(form: HTMLFormElement, data: FormData) {
   const address = composeAddress(data);
-  const topicField = form.querySelector<HTMLSelectElement>('[name="topic"]');
-  const topicValue = asText(data.get('topic'));
-  const topicLabel = topicField?.selectedOptions[0]?.text?.trim() || topicValue;
+  const topicLabel = topicText(form, data);
   const message = asText(data.get('message'));
   const lines: string[] = [];
   if (address) lines.push(`Address:\n${address}`);
@@ -329,7 +332,9 @@ async function bindContactForm() {
           city: asText(data.get('city')),
           state: asText(data.get('state')),
           zip: asText(data.get('zip')),
+          topic: topicText(form, data),
           message: composeMessage(form, data),
+          pageUrl: window.location.href,
           website: asText(data.get('website')),
           turnstileToken,
         }),

@@ -1,7 +1,7 @@
 /** Public form config. Vercel env overrides these; production fallbacks keep the live site working without dashboard vars. */
-export const FORM_ENDPOINT =
-  import.meta.env.PUBLIC_FORM_ENDPOINT ||
-  (import.meta.env.PROD ? 'https://massic-forms.kanahiku.workers.dev/submit' : 'http://localhost:8787/submit');
+
+/** Vercel function in `src/pages/api/contact.ts`. */
+export const FORM_ENDPOINT = '/api/contact';
 
 export const TURNSTILE_SITE_KEY =
   import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ||
